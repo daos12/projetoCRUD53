@@ -17,6 +17,13 @@ public class Format {
         return Date.valueOf(data);
     }
     
+    public static String dateParaString(String data) {
+        LocalDate dataConvertida = LocalDate.parse(data); // Converte o texto do banco para uma data
+        DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");// Define o formato brasileiro
+        return dataConvertida.format(formato);    // Retorna a data formatada
+    }
+
+
     
     // Verifica se o texto possui algum número
     public static boolean temNumero(String texto) {
@@ -78,6 +85,9 @@ public class Format {
         return digito1 == Character.getNumericValue(cpf.charAt(9))
                 && digito2 == Character.getNumericValue(cpf.charAt(10));
     }
+    
+    
+    
 }
 
     
