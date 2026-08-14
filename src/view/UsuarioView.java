@@ -66,7 +66,7 @@ public class UsuarioView extends javax.swing.JFrame {
         txfTel = new javax.swing.JFormattedTextField();
         jPanel3 = new javax.swing.JPanel();
         jbCadastrar = new javax.swing.JButton();
-        jbAtualizar = new javax.swing.JButton();
+        jbEditar = new javax.swing.JButton();
         jbExcluir = new javax.swing.JButton();
         jbLimpar = new javax.swing.JButton();
         jbSair = new javax.swing.JButton();
@@ -82,6 +82,8 @@ public class UsuarioView extends javax.swing.JFrame {
         jLabel1.setText("Cadastro de Usuário");
 
         txfIdUsuario.setEditable(false);
+        txfIdUsuario.setAutoscrolls(false);
+        txfIdUsuario.setEnabled(false);
         txfIdUsuario.addActionListener(this::txfIdUsuarioActionPerformed);
 
         jLabel7.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
@@ -216,9 +218,11 @@ public class UsuarioView extends javax.swing.JFrame {
         jbCadastrar.setText("Cadastrar");
         jbCadastrar.addActionListener(this::jbCadastrarActionPerformed);
 
-        jbAtualizar.setText("Atualizar");
+        jbEditar.setText("Editar");
+        jbEditar.addActionListener(this::jbEditarActionPerformed);
 
         jbExcluir.setText("Excluir");
+        jbExcluir.addActionListener(this::jbExcluirActionPerformed);
 
         jbLimpar.setText("Limpar");
         jbLimpar.addActionListener(this::jbLimparActionPerformed);
@@ -234,7 +238,7 @@ public class UsuarioView extends javax.swing.JFrame {
                 .addGap(14, 14, 14)
                 .addComponent(jbCadastrar, javax.swing.GroupLayout.PREFERRED_SIZE, 109, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jbAtualizar, javax.swing.GroupLayout.PREFERRED_SIZE, 109, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(jbEditar, javax.swing.GroupLayout.PREFERRED_SIZE, 109, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jbExcluir, javax.swing.GroupLayout.PREFERRED_SIZE, 109, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
@@ -249,7 +253,7 @@ public class UsuarioView extends javax.swing.JFrame {
                 .addGap(19, 19, 19)
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jbCadastrar)
-                    .addComponent(jbAtualizar)
+                    .addComponent(jbEditar)
                     .addComponent(jbExcluir)
                     .addComponent(jbLimpar)
                     .addComponent(jbSair))
@@ -409,23 +413,73 @@ public class UsuarioView extends javax.swing.JFrame {
     }//GEN-LAST:event_jbCadastrarActionPerformed
 
     private void jtUsuarioMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jtUsuarioMouseClicked
-        
-        if(jtUsuario.getSelectedRow() != -1){
-            
-            txfIdUsuario.setText (jtUsuario.getValueAt(jtUsuario.getSelectedRow(), 0).toString());
-            txfNome.setText (jtUsuario.getValueAt(jtUsuario.getSelectedRow(), 1).toString());
+
+        if (jtUsuario.getSelectedRow() != -1) {
+
+            txfIdUsuario.setText(jtUsuario.getValueAt(jtUsuario.getSelectedRow(), 0).toString());
+            txfNome.setText(jtUsuario.getValueAt(jtUsuario.getSelectedRow(), 1).toString());
             txfCpf.setText(jtUsuario.getValueAt(jtUsuario.getSelectedRow(), 2).toString());
             txfEmail.setText(jtUsuario.getValueAt(jtUsuario.getSelectedRow(), 3).toString());
             txfTel.setText(jtUsuario.getValueAt(jtUsuario.getSelectedRow(), 4).toString());
             txfNascimento.setText(Format.dateParaString(jtUsuario.getValueAt(jtUsuario.getSelectedRow(), 5).toString()));
 
         }
-        
+
     }//GEN-LAST:event_jtUsuarioMouseClicked
 
     private void txfIdUsuarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txfIdUsuarioActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_txfIdUsuarioActionPerformed
+
+    private void jbExcluirActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jbExcluirActionPerformed
+
+        if (jtUsuario.getSelectedRow() != -1) {
+            UsuarioModel u = new UsuarioModel();
+            u.setIdUsuario((int) jtUsuario.getValueAt(
+                    jtUsuario.getSelectedRow(), 0));
+
+            UsuarioDao dao = new UsuarioDao(connection);
+            dao.deletar(u);
+            
+            JOptionPane.showMessageDialog(null, 
+                    "Usuário deletado com sucesso!");
+
+            limpar();
+            leiaTable();
+        }else{
+            JOptionPane.showMessageDialog(null, 
+                    "Selecione um usuário para excluir!");
+        }
+
+
+    }//GEN-LAST:event_jbExcluirActionPerformed
+
+    private void jbEditarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jbEditarActionPerformed
+        if(jtUsuario.getSelectedRow() != -1){
+            
+            UsuarioModel u = new UsuarioModel();
+            
+            u.setNome(txfNome.getText());
+            u.setCpf(txfCpf.getText());
+            u.setEmail(txfEmail.getText());
+            u.setTelefone(txfTel.getText());
+            u.setNascimento(Format.converterParaSqlDate(txfNascimento.getText()));
+            
+            u.setIdUsuario((int) jtUsuario.getValueAt(
+                    jtUsuario.getSelectedRow(), 0));
+            
+            UsuarioDao dao = new UsuarioDao(connection);
+            dao.editar(u);
+            
+            JOptionPane.showMessageDialog(null, 
+                    "Usuário editado com sucesso!");
+
+            limpar();
+            leiaTable();
+            
+            
+        }
+    }//GEN-LAST:event_jbEditarActionPerformed
 
     public static void main(String args[]) {
         try {
@@ -453,8 +507,8 @@ public class UsuarioView extends javax.swing.JFrame {
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel4;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JButton jbAtualizar;
     private javax.swing.JButton jbCadastrar;
+    private javax.swing.JButton jbEditar;
     private javax.swing.JButton jbExcluir;
     private javax.swing.JButton jbLimpar;
     private javax.swing.JButton jbSair;
